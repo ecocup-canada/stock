@@ -186,6 +186,43 @@ details.pbox>summary::-webkit-details-marker{display:none}
 }
 @media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
 
+/* entrepôt : onglets et fiches de location */
+.onglets{display:flex;gap:8px;flex-wrap:wrap}
+.onglets button{border:2px solid var(--petrol);background:#fff;color:var(--petrol);border-radius:999px;padding:12px 26px;font-size:19px;font-weight:750;min-height:56px;display:flex;align-items:center;gap:10px}
+.onglets button.on{background:var(--petrol);color:#fff}
+.onglets button[disabled]{opacity:.4;pointer-events:none}
+.onglets i{font-style:normal;background:var(--amber);color:#2b1c00;border-radius:999px;padding:0 10px;font-size:15px;min-width:26px;text-align:center}
+.lrefs{display:grid;gap:10px}
+.lref{border:1.5px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px;min-width:0}
+.lrh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lrh>b{font-size:20px;color:var(--petrol)}
+.lrh small{color:var(--muted);font-size:14px}
+.lrh .sp{flex:1 1 10px}
+.leq{font-size:17px;color:var(--warn);font-weight:650}
+.leq b{font-size:22px;color:var(--petrol);font-variant-numeric:tabular-nums}
+.lcalc{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.lcalc .op{font-size:22px;color:var(--muted);padding-bottom:14px}
+.lcalc .lq{align-self:center;min-width:74px;font-weight:750;color:var(--petrol)}
+.ldeux{display:grid;gap:10px}
+.cn{display:grid;gap:4px}
+.cn>span{font-size:13px;font-weight:700;color:var(--petrol)}
+.cnr{display:grid;grid-template-columns:56px 96px 56px;gap:6px}
+.cn.nu .cnr{grid-template-columns:110px}
+.cnr button{border:0;border-radius:12px;background:var(--blue-soft);color:var(--petrol);font-size:24px;font-weight:700;min-height:56px}
+.cnr button:active{background:#c7dbe0}
+.cnr input{width:100%;min-width:0;border:2px solid var(--line);border-radius:12px;text-align:center;font-size:22px;font-weight:700;min-height:56px;background:#fff;font-variant-numeric:tabular-nums}
+.ladd,.lautre{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.ladd select,.lautre>input{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;min-height:56px;flex:1 1 200px;min-width:0}
+.seg2{display:flex;gap:8px;flex-wrap:wrap}
+.seg2 button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 16px;font-weight:650;min-height:56px;flex:1 1 200px;text-align:left}
+.seg2 button.on{border-color:var(--petrol);background:var(--petrol);color:#fff}
+.f.bas{align-self:end}
+.sigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sig{display:grid;gap:6px;min-width:0}
+.sigh{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;color:var(--petrol)}
+.sigc{width:100%;aspect-ratio:3/1;border:2px dashed var(--line);border-radius:12px;background:#fff;touch-action:none;display:block}
+@media (max-width:820px){.sigs{grid-template-columns:1fr}.onglets button{flex:1 1 140px;justify-content:center}}
+
 .code{max-width:460px;margin:8vh auto 0;display:grid;gap:14px}
 .code h1{font-size:24px;color:var(--petrol)}
 .code input{border:2px solid var(--line);border-radius:12px;padding:14px;font-size:20px;min-height:60px;background:#fff;width:100%}
@@ -217,7 +254,7 @@ var API='https://xanewxzcwtdqoiwxsqok.supabase.co/functions/v1/ecocup-ventes/sto
 try{var q=new URLSearchParams(location.search).get('api');if(q&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname))API=q;}catch(e){}
 var RAFRAICHIR_MS=120000;
 var TITRES={entrepot:['Entrepôt','Sorties de verres vierges vers Urbano'],urbano:['Urbano','Commandes de sérigraphie : mise en préparation et achèvement'],bureau:['Bureau','Stock chez Urbano, commandes, réglages']};
-var S={code:'',etat:null,erreur:'',charge:false};
+var S={code:'',etat:null,erreur:'',charge:false,onglet:'stock',loc:null,locErr:'',saisie:false};
 var $=function(id){return document.getElementById(id);};
 
 function h(tag,attrs,kids){
@@ -274,7 +311,10 @@ function lire(apresAction){
     var premier=!S.etat||S.etat.poste!==j.poste;
     S.etat=j;S.erreur='';S.charge=true;
     if(!apresAction)etatTxt('À jour à '+new Date(j.lu_le).toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'}));
-    if(premier)monter();else maj();
+    var suite=function(){if(premier)monter();else maj();};
+    /* à l'entrepôt, la liste des locations et les fiches se relisent en même temps que le stock */
+    if(j.poste==='entrepot')return lireLoc().then(suite);
+    suite();
   }).catch(function(e){
     if(e.statut===401){deconnecter(true);return;}
     S.erreur=e.message;S.charge=true;
@@ -283,7 +323,7 @@ function lire(apresAction){
 }
 function deconnecter(refuse){
   try{localStorage.removeItem('stock_code');}catch(e){}
-  S.code='';S.etat=null;S.erreur='';monter();
+  S.code='';S.etat=null;S.erreur='';S.loc=null;S.locErr='';S.saisie=false;monter();
   if(refuse)avis('bad','Ce code est refusé. Vérifiez-le, ou demandez-le au bureau.');
 }
 
@@ -293,16 +333,18 @@ function monter(){
   var v=$('vue');v.textContent='';MAJ=null;avis();
   var p=S.etat&&S.etat.poste,t=TITRES[p]||['Verres vierges chez Urbano','Suivi du stock envoyé en sérigraphie'];
   $('titre').textContent=t[0];$('soustitre').textContent=t[1];
+  document.title=p==='entrepot'?'Entrepôt Ecocup':'Verres vierges chez Urbano';
   $('changer').hidden=!S.code;$('actualiser').hidden=!S.etat;
   if(!S.code){vueCode(v);majBans();return;}
   if(!S.etat){v.appendChild(h('p',{class:'empty',text:S.erreur?'':'Chargement…'}));majBans();return;}
-  ({entrepot:vueEntrepot,urbano:vueUrbano,bureau:vueBureau})[p](v);
+  S.saisie=false;
+  ({entrepot:vueEntrepotOnglets,urbano:vueUrbano,bureau:vueBureau})[p](v);
   maj();
 }
 function majBans(){
   var b=$('bans');b.textContent='';
   if(S.erreur)b.appendChild(h('div',{class:'banner bad',text:S.erreur+(S.etat?" Ce qui est affiché date de "+quand(S.etat.lu_le)+".":'')}));
-  if(S.etat&&!S.etat.demarre)b.appendChild(h('div',{class:'banner warn',text:S.etat.poste==='bureau'?"Le stock n'est pas démarré : donnez la date de départ plus bas. Seuls les bons de commande faits à partir de cette date compteront.":"Le stock n'est pas encore démarré : le bureau doit d'abord donner la date de départ."}));
+  if(S.etat&&!S.etat.demarre&&!(S.etat.poste==='entrepot'&&S.onglet==='loc'))b.appendChild(h('div',{class:'banner warn',text:S.etat.poste==='bureau'?"Le stock n'est pas démarré : donnez la date de départ plus bas. Seuls les bons de commande faits à partir de cette date compteront.":"Le stock n'est pas encore démarré : le bureau doit d'abord donner la date de départ."}));
 }
 function maj(){majBans();if(MAJ)MAJ();}
 
@@ -584,12 +626,255 @@ function vueBureau(root){
   MAJ=function(){majStock();majNon();majCmd();zHist.textContent='';zHist.appendChild(tableMouvements(300));majDep();if(!zRegl.contains(document.activeElement))majRegl();};
 }
 
+/* ---------- entrepôt : locations (départs et retours), depuis le 2026-12-19 ---------- */
+/* La liste des locations vient de l'outil de suivi du bureau, qui la dépose dans le connecteur à chaque ouverture : la tablette
+   ne lit jamais Claude. Une fiche saisie ici a la forme des bons de dépôt et de retour de l'outil de suivi, qui la range dans son dossier. */
+var REFS_DEFAUT=[['ECO12','Eco 12',300],['ECO18','Eco 18',300],['ECO30','Eco 30',500],['ECO40','Eco 40',400],['ECO50','Eco 50',320],['ECO60','Eco 60',240],['VIN','EcoVin',100],['FLUTE','Flûte',90]];
+function locRefs(){var l=S.loc&&S.loc.liste&&S.loc.liste.references;return l&&l.length?l:REFS_DEFAUT.map(function(r){return{m:r[0],nom:r[1],u:r[2]};});}
+function locRef(m){var l=locRefs();for(var i=0;i<l.length;i++)if(l[i].m===m)return l[i];return null;}
+function refNom(l){var r=locRef(l.m);return(r&&r.nom?r.nom:l.m)+(l.t==='V'?' vierge':l.t==='G'?' générique':'');}
+function isoJour(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function heureMin(d){return d.getHours()+':'+('0'+d.getMinutes()).slice(-2);}
+function jourTxt(iso,vide){
+  if(!iso)return vide||'Date à fixer';
+  var p=iso.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]),t=new Date();t.setHours(0,0,0,0);
+  var ecart=Math.round((d-t)/864e5),c=d.toLocaleDateString('fr-CA',{weekday:'short',day:'numeric',month:'short'});
+  return ecart===0?"Aujourd'hui":ecart===1?'Demain, '+c:ecart===-1?'Hier, '+c:c;
+}
+function enRetard(iso){return !!iso&&iso<isoJour(new Date());}
+function modeTxt(t,depart){return t.mode==='liv'?(depart?'Livraison par transporteur':'Ramassage chez le client'):t.mode==='pu'?(depart?"Le client vient chercher à l'entrepôt":"Le client rapporte à l'entrepôt"):'';}
+function lireLoc(){
+  if(!S.etat||S.etat.poste!=='entrepot')return Promise.resolve();
+  return appeler({action:'loc_etat'}).then(function(j){S.loc=j;S.locErr='';},function(e){if(e.statut===401)return;S.locErr=e.message;});
+}
+function ficheTxt(f){return(f.type==='depot'?'Départ':'Retour')+' '+f.no+' · '+(f.client||'Client à préciser')+' · '+(f.type==='retour'&&f.recu?'reçu, à compter'+(f.colis?' ('+f.colis+' colis)':''):pl(f.total,'verre','verres'));}
+
+/* Zone de signature : même tracé que l'outil de suivi (cadre de 300 sur 100, « M x y L x y … »). */
+function zoneSignature(id,lab){
+  var traits=[],cur=null,c=h('canvas',{class:'sigc',id:id,width:'600',height:'200','aria-label':lab});
+  function dessiner(){
+    var g=c.getContext('2d');g.clearRect(0,0,600,200);g.lineWidth=3;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#10292f';
+    traits.forEach(function(s){if(!s.length)return;g.beginPath();g.moveTo(s[0][0]*2,s[0][1]*2);if(s.length===1)g.lineTo(s[0][0]*2+.1,s[0][1]*2+.1);for(var i=1;i<s.length;i++)g.lineTo(s[i][0]*2,s[i][1]*2);g.stroke();});
+  }
+  function pos(e){var r=c.getBoundingClientRect();return[Math.max(0,Math.min(300,Math.round((e.clientX-r.left)/r.width*300))),Math.max(0,Math.min(100,Math.round((e.clientY-r.top)/r.height*100)))];}
+  c.addEventListener('pointerdown',function(e){e.preventDefault();try{c.setPointerCapture(e.pointerId);}catch(_){}cur=[pos(e)];traits.push(cur);dessiner();});
+  c.addEventListener('pointermove',function(e){if(!cur)return;var p=pos(e),l=cur[cur.length-1];if(p[0]!==l[0]||p[1]!==l[1]){cur.push(p);dessiner();}});
+  function fin(){cur=null;}
+  c.addEventListener('pointerup',fin);c.addEventListener('pointercancel',fin);
+  var eff=h('button',{class:'btn small ghost',type:'button',text:'Effacer',onclick:function(){traits=[];dessiner();}});
+  return {el:h('div',{class:'sig'},[h('div',{class:'sigh'},[h('span',{text:lab}),eff]),c]),
+    trace:function(){return traits.filter(function(s){return s.length;}).map(function(s){return s.map(function(p,i){return(i?'L':'M')+p[0]+' '+p[1];}).join(' ');}).join(' ');}};
+}
+/* Une case de nombre avec ses boutons − et +. */
+function caseNombre(lab,val,pas,surChange,sansBoutons){
+  var inp=h('input',{type:'text',inputmode:'numeric',autocomplete:'off',value:String(val||0),'aria-label':lab});
+  function set(v){inp.value=String(Math.max(0,v));surChange(entier(inp.value));}
+  inp.addEventListener('focus',function(){inp.select();});
+  inp.addEventListener('input',function(){surChange(entier(inp.value));});
+  inp.addEventListener('blur',function(){inp.value=String(entier(inp.value));});
+  var kids=sansBoutons?[inp]:[h('button',{type:'button','aria-label':lab+' : retirer '+pas,text:'−',onclick:function(){set(entier(inp.value)-pas);}}),inp,h('button',{type:'button','aria-label':lab+' : ajouter '+pas,text:'+',onclick:function(){set(entier(inp.value)+pas);}})];
+  /* pas de <label> autour : un appui sur le libellé déclencherait le premier bouton */
+  return h('div',{class:'cn'+(sansBoutons?' nu':'')},[h('span',{text:lab}),h('div',{class:'cnr'},kids)]);
+}
+
+function vueLocations(root){
+  var zInfo=h('div',{id:'loc-info'}),zDep=h('div',{id:'loc-departs'}),zRet=h('div',{id:'loc-retours'}),zFiches=h('div',{id:'loc-fiches'}),zForm=h('div',{id:'loc-form'});
+  var zListe=h('div',{id:'loc-liste',style:'display:grid;gap:16px'}),ouvert=null;
+
+  function fichesDe(id,type){return((S.loc&&S.loc.fiches)||[]).filter(function(f){return f.dossier_id===id&&f.type===type&&f.etat!=='annulee';});}
+  function carte(d,type){
+    var dep=type==='depot',t=dep?d.a:d.r,plus=[],deja=fichesDe(d.id,type);
+    var m=modeTxt(t,dep);if(m)plus.push(h('span',{text:m}));
+    if(t.creneau)plus.push(h('span',{text:'Horaire : '+t.creneau}));
+    if(enRetard(t.date))plus.push(h('span',{class:'pill bad',text:'En retard'}));
+    if(!dep&&d.retour_partiel)plus.push(h('span',{class:'pill encours',text:'Retour partiel déjà reçu'}));
+    deja.forEach(function(f){plus.push(h('span',{class:'pill termine',text:(dep?'Départ':'Retour')+' déjà saisi : fiche '+f.no+(f.recu?', à compter':', '+pl(f.total,'verre','verres'))}));});
+    var refs=(d.refs||[]).map(function(r){return n(dep?r.q:Math.max(0,r.parti-r.revenu))+' '+refNom(r);}).join(' · ');
+    return h('article',{class:'cmd '+(dep?'afaire':'encours'),'data-loc':d.id},[
+      h('div',null,[h('div',{class:'qui'},[d.client||'Client à renseigner',d.evenement?h('span',{text:' · '+d.evenement}):null]),
+        h('div',{class:'quoi'},[h('b',{text:jourTxt(t.date,dep?'Date de départ à fixer':'Date de retour à fixer')}),refs?' · '+(dep?'':'encore dehors : ')+refs:'']),
+        plus.length?h('div',{class:'plus'},plus):null]),
+      h('div',{class:'do'},[h('button',{class:'btn amber grand',type:'button',text:dep?'Saisir le départ':'Saisir le retour',onclick:function(){ouvrir(type,d);}})])]);
+  }
+  function bloc(z,titre,l,type,vide){
+    z.textContent='';z.style.display='grid';z.style.gap='10px';
+    z.appendChild(h('h2',{class:'sect'},[titre,h('i',{text:String(l.length)})]));
+    var w=h('div',{class:'cmds'});
+    if(!l.length)w.appendChild(h('p',{class:'empty',text:vide}));
+    l.forEach(function(d){w.appendChild(carte(d,type));});
+    w.appendChild(h('div',{class:'barre'},[h('button',{class:'btn ghost',type:'button','data-libre':type,text:(type==='depot'?'Départ':'Retour')+" d'une location pas dans la liste",onclick:function(){ouvrir(type,null);}})]));
+    z.appendChild(w);
+  }
+  function majListe(){
+    var L=S.loc&&S.loc.liste,ds=(L&&L.dossiers)||[];
+    zInfo.textContent='';
+    if(S.locErr)zInfo.appendChild(h('div',{class:'banner bad',text:S.locErr}));
+    if(!S.loc)zInfo.appendChild(h('p',{class:'empty',text:S.locErr?'':'Chargement des locations…'}));
+    else if(!L)zInfo.appendChild(h('div',{class:'banner warn',text:"Le bureau n'a pas encore envoyé la liste des locations. Vous pouvez saisir un départ ou un retour avec « Location pas dans la liste » : le bureau le rangera dans le bon dossier."}));
+    else{
+      var vieux=Date.now()-new Date(L.le).getTime()>20*3600*1000;
+      zInfo.appendChild(h('div',{class:'banner '+(vieux?'warn':'info'),id:'loc-maj',text:'Liste des locations envoyée par le bureau le '+quand(L.le)+(L.par?' ('+L.par+')':'')+'.'+(vieux?" Elle date : une location récente peut manquer. Dans ce cas, utilisez « Location pas dans la liste ».":'')}));
+    }
+    var tri=function(k){return function(a,b){var x=a[k].date||'9',y=b[k].date||'9';return x<y?-1:x>y?1:0;};};
+    bloc(zDep,'Départs à préparer',ds.filter(function(d){return d.etat==='prep';}).sort(tri('a')),'depot','Aucun départ à préparer dans la liste.');
+    bloc(zRet,'Retours attendus',ds.filter(function(d){return d.etat==='client';}).sort(tri('r')),'retour','Aucun retour attendu dans la liste.');
+    zFiches.textContent='';
+    var fs=(S.loc&&S.loc.fiches)||[];
+    if(!fs.length)zFiches.appendChild(h('p',{class:'empty',text:"Aucune fiche saisie ici ces 14 derniers jours."}));
+    else{
+      var tb=h('tbody');
+      fs.forEach(function(f){
+        var acts=[],etat=f.etat==='rangee'?h('span',{class:'pill termine',text:'Rangée dans le dossier'}):f.etat==='annulee'?h('span',{class:'pill gris',text:'Annulée'}):h('span',{class:'pill afaire',text:'En attente du bureau'});
+        if(f.etat!=='rangee'){var b=h('button',{class:'btn small '+(f.etat==='annulee'?'ghost':'danger'),type:'button',text:f.etat==='annulee'?'Rétablir':'Annuler'});
+          b.addEventListener('click',function(){agir(b,{action:'loc_annuler',id:f.id,annule:f.etat!=='annulee'},function(){avis('ok',f.etat==='annulee'?'Fiche '+f.no+' rétablie.':'Fiche '+f.no+' annulée : le bureau ne la recevra pas.');});});acts.push(b);}
+        tb.appendChild(h('tr',{class:f.etat==='annulee'?'annule':'','data-fiche':f.no},[h('td',{text:quand(f.le)}),h('td',null,[h('b',{text:f.no})]),h('td',{text:f.type==='depot'?'Départ':'Retour'+(f.final?' (dernier)':' (partiel)')}),
+          h('td',null,[f.client||'—',f.dossier_id?null:h('small',{text:'Pas dans la liste'})]),h('td',{class:'r',text:f.type==='retour'&&f.recu?'à compter':n(f.total)}),h('td',{class:'nb'},[etat]),h('td',null,[h('div',{class:'acts'},acts)])]));
+      });
+      zFiches.appendChild(h('div',{class:'tw'},[h('table',null,[h('thead',null,[h('tr',null,[h('th',{text:'Quand'}),h('th',{text:'Fiche'}),h('th',{text:'Type'}),h('th',{text:'Location'}),h('th',{class:'r',text:'Verres'}),h('th',{text:'État'}),h('th')])]),tb])]));
+    }
+  }
+
+  function ouvrir(type,d){
+    var dep=type==='depot',maintenant=new Date(),nomE='';
+    try{nomE=localStorage.getItem('loc_nomE')||'';}catch(e){}
+    var F={type:type,dossier:d,cle:null,date:isoJour(maintenant),heure:heureMin(maintenant),nomE:nomE,nomC:'',client:'',evenement:'',notes:'',mode:'compte',final:null,colis:'',
+      lignes:((d&&d.refs)||[]).map(function(r){var u=(locRef(r.m)||{}).u||0;return{m:r.m,t:r.t||'',prevu:r.q,parti:r.parti,revenu:r.revenu,c:0,u:u,v:0,pc:0,pu:u,pv:0,sc:0,su:u,sv:0};}),autres:[]};
+    ouvert=F;S.saisie=true;avis();maj();
+    var msg=h('p',{class:'msg',id:'loc-msg'}),tot=h('b',{id:'loc-total',text:'0'}),zL=h('div',{class:'lrefs',id:'loc-lignes'}),zA=h('div',{class:'lrefs',id:'loc-autres'});
+    function touche(){F.cle=null;msg.textContent='';majTotal();}
+    function tDep(l){return l.c*l.u+l.v;}function tProp(l){return l.pc*l.pu+l.pv;}function tSale(l){return l.sc*l.su+l.sv;}
+    function compte(){return dep||F.mode==='compte';}
+    function total(){return F.lignes.reduce(function(s,l){return s+(dep?tDep(l):tProp(l)+tSale(l));},0);}
+    function majTotal(){tot.textContent=n(total());F.lignes.forEach(function(l){if(l.out)l.out.textContent=dep?n(tDep(l)):n(tProp(l))+' propres + '+n(tSale(l))+' sales = '+n(tProp(l)+tSale(l));});}
+    function rangee(l,p,lab){
+      var k=function(x){return p+x;};
+      return h('div',{class:'lcalc'},[lab?h('span',{class:'lq',text:lab}):null,
+        caseNombre('Cartons',l[k('c')],1,function(v){l[k('c')]=v;touche();}),h('span',{class:'op',text:'×'}),
+        caseNombre('Par carton',l[k('u')],1,function(v){l[k('u')]=v;touche();},true),h('span',{class:'op',text:'+'}),
+        caseNombre('Vrac',l[k('v')],10,function(v){l[k('v')]=v;touche();},true)]);
+    }
+    function majLignes(){
+      zL.textContent='';
+      if(!compte()){return;}
+      if(!F.lignes.length)zL.appendChild(h('p',{class:'aide',text:'Ajoutez la première référence ci-dessous.'}));
+      F.lignes.forEach(function(l,i){
+        l.out=h('b',{class:'ltot'});
+        var info=l.prevu!=null?(dep?'Prévu : '+n(l.prevu)+(l.parti?' · déjà parti : '+n(l.parti):''):'Parti : '+n(l.parti)+(l.revenu?' · déjà revenu : '+n(l.revenu):'')):'';
+        zL.appendChild(h('div',{class:'lref','data-ref':l.m+'|'+l.t},[
+          h('div',{class:'lrh'},[h('b',{text:refNom(l)}),info?h('small',{text:info}):null,h('span',{class:'sp'}),h('span',{class:'leq'},['= ',l.out,dep?' verres':'']),
+            h('button',{class:'btn small ghost',type:'button','aria-label':'Retirer '+refNom(l),text:'Retirer',onclick:function(){F.lignes.splice(i,1);touche();majLignes();}})]),
+          dep?rangee(l,'',''):h('div',{class:'ldeux'},[rangee(l,'p','Propres'),rangee(l,'s','Sales')])]));
+      });
+      var sel=h('select',{id:'loc-add-m','aria-label':'Référence à ajouter'},[h('option',{value:'',text:'Ajouter une référence…'})].concat(locRefs().map(function(r){return h('option',{value:r.m,text:r.nom});})));
+      var ty=h('select',{id:'loc-add-t','aria-label':'Type de verre'},[h('option',{value:'',text:'Imprimé ou non précisé'}),h('option',{value:'V',text:'Vierge'}),h('option',{value:'G',text:'Générique'})]);
+      var add=h('button',{class:'btn ghost',type:'button',id:'loc-add',text:'Ajouter',onclick:function(){
+        if(!sel.value){sel.focus();return;}
+        if(F.lignes.some(function(l){return l.m===sel.value&&l.t===ty.value;})){msg.textContent='Cette référence est déjà sur la fiche.';return;}
+        var u=(locRef(sel.value)||{}).u||0;F.lignes.push({m:sel.value,t:ty.value,c:0,u:u,v:0,pc:0,pu:u,pv:0,sc:0,su:u,sv:0});touche();majLignes();}});
+      zL.appendChild(h('div',{class:'ladd'},[sel,ty,add]));
+      majTotal();
+    }
+    function majAutres(){
+      zA.textContent='';
+      F.autres.forEach(function(a,i){
+        var lab=h('input',{type:'text',maxlength:'60',value:a.l,placeholder:'Compteuses, bacs, caisses…','aria-label':'Autre matériel'});
+        lab.addEventListener('input',function(){a.l=lab.value;F.cle=null;});
+        zA.appendChild(h('div',{class:'lautre'},[lab,caseNombre('Quantité',a.q,1,function(v){a.q=v;F.cle=null;}),h('button',{class:'btn small ghost',type:'button',text:'Retirer',onclick:function(){F.autres.splice(i,1);F.cle=null;majAutres();}})]));
+      });
+      zA.appendChild(h('div',{class:'barre'},['Compteuses','Bacs','Caisses'].map(function(x){return h('button',{class:'btn small ghost',type:'button',text:'+ '+x,onclick:function(){F.autres.push({l:x,q:1});F.cle=null;majAutres();}});})
+        .concat([h('button',{class:'btn small ghost',type:'button',text:'+ Autre',onclick:function(){F.autres.push({l:'',q:1});F.cle=null;majAutres();}})])));
+    }
+    function champ(lab,el,cls){return h('div',{class:'f'+(cls?' '+cls:'')},[h('label',{text:lab}),el]);}
+    function texte(id,val,max,ph,sur){var e=h('input',{id:id,type:'text',autocomplete:'off',maxlength:String(max),value:val,placeholder:ph||''});e.addEventListener('input',function(){sur(e.value);F.cle=null;msg.textContent='';});return e;}
+    function seg(id,choix,val,sur){
+      var w=h('div',{class:'seg2',id:id,role:'group'});
+      function dess(){w.textContent='';choix.forEach(function(c){w.appendChild(h('button',{type:'button',class:val===c[0]?'on':'','aria-pressed':val===c[0]?'true':'false','data-v':String(c[0]),text:c[1],onclick:function(){val=c[0];sur(val);F.cle=null;msg.textContent='';dess();}}));});}
+      dess();return w;
+    }
+    var iNomE=texte('loc-nomE',F.nomE,60,'Prénom',function(v){F.nomE=v;});
+    var gens=(S.loc&&S.loc.liste&&S.loc.liste.personnes)||[];
+    var zGens=h('div',{class:'barre'},gens.map(function(g){return h('button',{class:'btn small ghost',type:'button',text:g,onclick:function(){F.nomE=g;iNomE.value=g;F.cle=null;msg.textContent='';}});}));
+    var iDate=h('input',{id:'loc-date',type:'date',value:F.date}),iHeure=h('input',{id:'loc-heure',type:'time',value:('0'+F.heure).slice(-5)});
+    iDate.addEventListener('input',function(){F.date=iDate.value;F.cle=null;});iHeure.addEventListener('input',function(){F.heure=iHeure.value.replace(/^0(\d:)/,'$1');F.cle=null;});
+    var sigE=zoneSignature('loc-sigE','Signature Ecocup'),sigC=zoneSignature('loc-sigC',dep?'Signature du client ou du transporteur':'Signature de la personne qui rapporte');
+    var zColis=h('div',{id:'loc-colis',hidden:true},[champ('Cartons ou colis reçus (sans compter les verres)',texte('loc-colis-n',F.colis,20,'Ex. : 6',function(v){F.colis=v;}))]);
+    var zTot=h('div',{class:'total',id:'loc-totbar'},[h('span',{text:dep?'Total qui part':'Total revenu'}),tot,h('span',{text:'verres'})]);
+    function majMode(){zColis.hidden=compte();zTot.hidden=!compte();majLignes();}
+    var go=h('button',{class:'btn amber grand',id:'loc-go',type:'button',text:dep?'Enregistrer le départ':'Enregistrer le retour'});
+    var non=h('button',{class:'btn ghost grand',id:'loc-non',type:'button',text:'Abandonner',onclick:function(){fermer();}});
+    go.addEventListener('click',function(){
+      var err='';
+      if(!d&&!F.client.trim())err='Indiquez le client ou l’événement de cette location.';
+      else if(!F.nomE.trim())err=dep?'Indiquez qui remet les verres pour Ecocup.':'Indiquez qui reçoit les verres pour Ecocup.';
+      else if(!F.date)err='Indiquez la date.';
+      else if(!dep&&F.final===null)err='Indiquez si c’est un retour partiel ou le dernier retour.';
+      else if(compte()&&total()<=0)err='Indiquez au moins une référence avec une quantité.';
+      if(err){msg.textContent=err;msg.scrollIntoView({block:'center'});return;}
+      if(!F.cle)F.cle=cle();
+      var corps={action:'loc_fiche',cle:F.cle,type:type,dossier_id:d?d.id:null,client:F.client.trim(),evenement:F.evenement.trim(),date:F.date,heure:F.heure,nomE:F.nomE.trim(),sigE:sigE.trace(),nomC:F.nomC.trim(),sigC:sigC.trace(),notes:F.notes.trim(),
+        autres:F.autres.filter(function(a){return a.l.trim();}).map(function(a){return{l:a.l.trim(),q:a.q};})};
+      if(dep)corps.lignes=F.lignes.map(function(l){return{m:l.m,t:l.t,c:l.c,u:l.u,v:l.v};});
+      else{corps.final=F.final;corps.mode=F.mode;corps.colis=F.colis.trim();corps.lignes=F.mode==='compte'?F.lignes.map(function(l){return{m:l.m,t:l.t,pc:l.pc,pu:l.pu,pv:l.pv,sc:l.sc,su:l.su,sv:l.sv};}):[];}
+      try{localStorage.setItem('loc_nomE',F.nomE.trim());}catch(e){}
+      agir(go,corps,function(j){
+        var f=j.fiche,undo=h('button',{class:'btn small danger',type:'button',text:'Annuler cette fiche'});
+        undo.addEventListener('click',function(){agir(undo,{action:'loc_annuler',id:f.id,annule:true},function(){avis('ok','Fiche '+f.no+' annulée : le bureau ne la recevra pas.');});});
+        fermer();
+        avis('ok','Fiche enregistrée : '+ficheTxt(f)+'. Le bureau la rangera dans le dossier.',undo);
+        window.scrollTo(0,0);
+      });
+    });
+    zForm.textContent='';
+    zForm.appendChild(h('section',{class:'pbox',id:'loc-fiche'},[
+      h('div',{class:'pboxh'},[(dep?'Départ de location':'Retour de location')+(d?' · '+(d.client||'Client à renseigner'):' · pas dans la liste'),d?h('small',{text:[jourTxt(dep?d.a.date:d.r.date,''),modeTxt(dep?d.a:d.r,dep),(dep?d.a:d.r).creneau].filter(Boolean).join(' · ')}):null]),
+      h('div',{class:'pboxb'},[
+        d?null:h('div',{class:'form'},[champ('Client ou événement',texte('loc-client',F.client,120,'Nom du client',function(v){F.client=v;}),'w3'),champ('Précision (facultatif)',texte('loc-evenement',F.evenement,120,'Événement, n° de commande…',function(v){F.evenement=v;}),'w3')]),
+        h('div',{class:'form'},[champ(dep?'Qui remet les verres pour Ecocup ?':'Qui reçoit les verres pour Ecocup ?',iNomE,'w2'),h('div',{class:'f w2 bas'},[zGens]),champ('Date',iDate),champ('Heure',iHeure)]),
+        dep?null:h('div',{class:'form'},[h('div',{class:'f w3'},[h('label',{text:'Les verres sont-ils comptés maintenant ?'}),seg('loc-mode',[['compte','Oui, je compte maintenant'],['recu','Non : reçus, à compter plus tard']],F.mode,function(v){F.mode=v;majMode();})]),
+          h('div',{class:'f w3'},[h('label',{text:'Est-ce le dernier retour de cette location ?'}),seg('loc-final',[[false,'Retour partiel : il en reste à venir'],[true,'Dernier retour']],F.final,function(v){F.final=v;})])]),
+        zColis,zL,zTot,
+        h('div',{class:'f'},[h('label',{text:'Autre matériel (compteuses, bacs, caisses)'}),zA]),
+        champ('Notes (facultatif)',texte('loc-notes',F.notes,500,dep?'Transporteur, palette, remarque…':'État des verres, cartons abîmés, remarque…',function(v){F.notes=v;})),
+        h('div',{class:'form'},[champ(dep?'Remis à (nom du client ou du transporteur)':'Rapporté par (nom)',texte('loc-nomC',F.nomC,60,'Nom',function(v){F.nomC=v;}),'w3')]),
+        h('div',{class:'sigs'},[sigE.el,sigC.el]),
+        msg,h('div',{class:'fin'},[go,non])])]));
+    majAutres();majMode();
+    zListe.hidden=true;zForm.hidden=false;window.scrollTo(0,0);
+  }
+  function fermer(){ouvert=null;S.saisie=false;zForm.textContent='';zForm.hidden=true;zListe.hidden=false;maj();}
+
+  zListe.appendChild(zInfo);zListe.appendChild(zDep);zListe.appendChild(zRet);
+  zListe.appendChild(h('section',{class:'pbox tb'},[h('div',{class:'pboxh'},['Fiches saisies ici',h('small',{text:'Une erreur ? Annulez la fiche tant que le bureau ne l’a pas rangée.'})]),h('div',{class:'pboxb'},[zFiches])]));
+  zForm.hidden=true;
+  root.appendChild(zListe);root.appendChild(zForm);
+  /* une fiche en cours de saisie n'est jamais redessinée par l'actualisation */
+  MAJ=function(){if(!ouvert)majListe();};
+}
+/* L'écran de l'entrepôt a deux onglets : le stock envoyé chez Urbano et les locations. */
+function vueEntrepotOnglets(root){
+  var barre=h('div',{class:'onglets',id:'onglets',role:'tablist'}),corps=h('div',{id:'onglet-corps',style:'display:grid;gap:16px;min-width:0'});
+  function attente(){var d=(S.loc&&S.loc.liste&&S.loc.liste.dossiers)||[],t=isoJour(new Date());return d.filter(function(x){var j=x.etat==='prep'?x.a.date:x.r.date;return j&&j<=t;}).length;}
+  function dessiner(){
+    barre.textContent='';
+    [['stock','Stock Urbano'],['loc','Locations']].forEach(function(o){
+      var nb=o[0]==='loc'?attente():0;
+      barre.appendChild(h('button',{type:'button',role:'tab',disabled:S.saisie&&S.onglet!==o[0],class:S.onglet===o[0]?'on':'','aria-selected':S.onglet===o[0]?'true':'false','data-onglet':o[0],onclick:function(){if(S.onglet===o[0])return;S.onglet=o[0];try{localStorage.setItem('stock_onglet',o[0]);}catch(e){}monter();}},[o[1],nb?h('i',{text:String(nb),title:"Départs et retours prévus aujourd'hui ou en retard"}):null]));
+    });
+  }
+  root.appendChild(barre);root.appendChild(corps);
+  if(S.onglet==='loc')vueLocations(corps);else vueEntrepot(corps);
+  var interne=MAJ;
+  MAJ=function(){dessiner();if(interne)interne();};
+  $('soustitre').textContent=S.onglet==='loc'?'Départs et retours des verres loués':TITRES.entrepot[1];
+  if(!S.loc)lireLoc().then(function(){maj();});
+}
+
 /* ---------- démarrage ---------- */
 $('changer').addEventListener('click',function(){deconnecter(false);});
 $('actualiser').addEventListener('click',function(){var b=$('actualiser');b.classList.add('busy');lire().then(function(){b.classList.remove('busy');});});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.code&&S.etat)lire();});
 setInterval(function(){if(!document.hidden&&S.code&&S.etat)lire();},RAFRAICHIR_MS);
-try{S.code=localStorage.getItem('stock_code')||'';}catch(e){}
+try{S.code=localStorage.getItem('stock_code')||'';if(localStorage.getItem('stock_onglet')==='loc')S.onglet='loc';}catch(e){}
 monter();
 if(S.code)lire();
 })();
