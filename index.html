@@ -223,6 +223,59 @@ details.pbox>summary::-webkit-details-marker{display:none}
 .sigc{width:100%;aspect-ratio:3/1;border:2px dashed var(--line);border-radius:12px;background:#fff;touch-action:none;display:block}
 @media (max-width:820px){.sigs{grid-template-columns:1fr}.onglets button{flex:1 1 140px;justify-content:center}}
 
+/* locations : tuiles en tête, cadres à bandeau, lignes à date, fiche en étapes (2026-12-20) */
+.tuiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tuile{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px 13px;display:grid;gap:2px;min-width:0;align-content:start}
+.tuile b{font-size:32px;line-height:1.1;color:var(--petrol);font-variant-numeric:tabular-nums}
+.tuile span{font-size:14.5px;color:var(--muted);font-weight:600}
+.tuile.zero b{color:#a9b8bb}
+.tuile.jour{background:var(--amber-soft);border-color:#f2d68f}
+.tuile.jour span{color:var(--warn)}
+.tuile.retard{background:var(--bad-bg);border-color:#e7bcb8}
+.tuile.retard b,.tuile.retard span{color:var(--bad)}
+.tuile.attente{background:#eef5f6;border-color:#c9dde1}
+.tuile.attente span{color:var(--petrol)}
+.majline{display:flex;align-items:center;gap:9px;font-size:14.5px;color:var(--muted);padding:0 4px}
+.majline:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none}
+.pboxh .nb{font-style:normal;background:var(--amber);color:#2b1c00;border-radius:999px;padding:1px 10px;font-size:13.5px;letter-spacing:0;min-width:28px;text-align:center}
+.pboxh .nb.zero{background:rgba(255,255,255,.2);color:#fff}
+.lbox .pboxb{padding:0;gap:0}
+.lbox .cmd{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:14px 16px;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
+.lbox .cmd:first-child{border-top:0}
+.lbox .cmd .plus{gap:6px 14px}
+.lbox .cmd .plus .pill{white-space:normal}
+.ljour{width:96px;border-radius:12px;background:#eef3f3;color:var(--petrol);display:grid;justify-items:center;padding:7px 6px 8px;line-height:1.15;align-self:start;text-align:center}
+.ljour small{font-size:12.5px;font-weight:700}
+.ljour b{font-size:28px;font-variant-numeric:tabular-nums}
+.ljour span{font-size:13px;color:var(--muted);font-weight:600}
+.ljour.auj{background:var(--amber);color:#2b1c00}
+.ljour.auj span{color:#5a3d00}
+.ljour.retard{background:var(--bad-bg);color:var(--bad)}
+.ljour.retard span{color:var(--bad)}
+.ljour.sans{background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--muted)}
+.lverres{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:7px}
+.lverres .lab{font-size:14.5px;color:var(--muted);font-weight:600;margin-right:2px}
+.lverres .ch{background:var(--blue-soft);color:var(--petrol);border-radius:999px;padding:4px 12px;font-size:15.5px;font-weight:600}
+.lverres .ch b{font-variant-numeric:tabular-nums;font-weight:800}
+.lvide{display:grid;justify-items:center;gap:4px;padding:22px 16px 20px;text-align:center}
+.lvide i{font-style:normal;width:44px;height:44px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;font-size:22px;font-weight:800;margin-bottom:4px}
+.lvide b{color:var(--petrol);font-size:17px}
+.lvide span{color:var(--muted);font-size:14.5px;max-width:56ch}
+.lpied{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;justify-content:space-between;padding:10px 16px;background:#f6f9f9;border-top:1px solid var(--line);font-size:14.5px;color:var(--muted)}
+.lfiche{display:grid;gap:16px;min-width:0}
+.lrecap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.lrecap .qui{font-size:22px;font-weight:800;color:var(--petrol);overflow-wrap:anywhere}
+.lrecap .qui span{font-weight:600;color:var(--ink)}
+.lrecap .plus{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin-top:7px;color:var(--muted);font-size:14.5px}
+.lfin{display:grid;gap:10px}
+@media (max-width:820px){
+  .tuiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lbox .cmd{grid-template-columns:auto minmax(0,1fr)}
+  .lbox .cmd .do{grid-column:1/-1}
+  .lpied .btn{width:100%}
+}
+@media (max-width:480px){.ljour{width:84px;padding-left:3px;padding-right:3px}.ljour small{font-size:11.5px}.ljour b{font-size:24px}.tuile b{font-size:28px}}
+
 .code{max-width:460px;margin:8vh auto 0;display:grid;gap:14px}
 .code h1{font-size:24px;color:var(--petrol)}
 .code input{border:2px solid var(--line);border-radius:12px;padding:14px;font-size:20px;min-height:60px;background:#fff;width:100%}
@@ -635,11 +688,12 @@ function locRef(m){var l=locRefs();for(var i=0;i<l.length;i++)if(l[i].m===m)retu
 function refNom(l){var r=locRef(l.m);return(r&&r.nom?r.nom:l.m)+(l.t==='V'?' vierge':l.t==='G'?' générique':'');}
 function isoJour(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function heureMin(d){return d.getHours()+':'+('0'+d.getMinutes()).slice(-2);}
-function jourTxt(iso,vide){
-  if(!iso)return vide||'Date à fixer';
+function jourPuce(iso){
+  if(!iso)return h('div',{class:'ljour sans'},[h('small',{text:'Date'}),h('b',{text:'?'}),h('span',{text:'à fixer'})]);
   var p=iso.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]),t=new Date();t.setHours(0,0,0,0);
-  var ecart=Math.round((d-t)/864e5),c=d.toLocaleDateString('fr-CA',{weekday:'short',day:'numeric',month:'short'});
-  return ecart===0?"Aujourd'hui":ecart===1?'Demain, '+c:ecart===-1?'Hier, '+c:c;
+  var e=Math.round((d-t)/864e5),lab=e===0?"Aujourd'hui":e===1?'Demain':e===-1?'Hier':d.toLocaleDateString('fr-CA',{weekday:'long'});
+  return h('div',{class:'ljour'+(e===0?' auj':e<0?' retard':'')},[h('small',{text:lab}),h('b',{text:String(d.getDate())}),
+    h('span',{text:d.toLocaleDateString('fr-CA',{month:'short'})+(d.getFullYear()!==t.getFullYear()?' '+d.getFullYear():'')})]);
 }
 function enRetard(iso){return !!iso&&iso<isoJour(new Date());}
 function modeTxt(t,depart){return t.mode==='liv'?(depart?'Livraison par transporteur':'Ramassage chez le client'):t.mode==='pu'?(depart?"Le client vient chercher à l'entrepôt":"Le client rapporte à l'entrepôt"):'';}
@@ -678,10 +732,14 @@ function caseNombre(lab,val,pas,surChange,sansBoutons){
 }
 
 function vueLocations(root){
-  var zInfo=h('div',{id:'loc-info'}),zDep=h('div',{id:'loc-departs'}),zRet=h('div',{id:'loc-retours'}),zFiches=h('div',{id:'loc-fiches'}),zForm=h('div',{id:'loc-form'});
+  var zTuiles=h('div',{class:'tuiles',id:'loc-tuiles'}),zInfo=h('div',{id:'loc-info'}),zDep=h('section',{class:'pbox lbox',id:'loc-departs'}),zRet=h('section',{class:'pbox lbox',id:'loc-retours'}),zFiches=h('div',{id:'loc-fiches'}),zForm=h('div',{id:'loc-form'});
   var zListe=h('div',{id:'loc-liste',style:'display:grid;gap:16px'}),ouvert=null;
 
   function fichesDe(id,type){return((S.loc&&S.loc.fiches)||[]).filter(function(f){return f.dossier_id===id&&f.type===type&&f.etat!=='annulee';});}
+  function puces(d,dep){
+    var l=d.refs||[];if(!l.length)return null;
+    return h('div',{class:'lverres'},[h('span',{class:'lab',text:dep?'À préparer :':'Encore dehors :'})].concat(l.map(function(r){return h('span',{class:'ch'},[h('b',{text:n(dep?r.q:Math.max(0,r.parti-r.revenu))}),' '+refNom(r)]);})));
+  }
   function carte(d,type){
     var dep=type==='depot',t=dep?d.a:d.r,plus=[],deja=fichesDe(d.id,type);
     var m=modeTxt(t,dep);if(m)plus.push(h('span',{text:m}));
@@ -689,37 +747,42 @@ function vueLocations(root){
     if(enRetard(t.date))plus.push(h('span',{class:'pill bad',text:'En retard'}));
     if(!dep&&d.retour_partiel)plus.push(h('span',{class:'pill encours',text:'Retour partiel déjà reçu'}));
     deja.forEach(function(f){plus.push(h('span',{class:'pill termine',text:(dep?'Départ':'Retour')+' déjà saisi : fiche '+f.no+(f.recu?', à compter':', '+pl(f.total,'verre','verres'))}));});
-    var refs=(d.refs||[]).map(function(r){return n(dep?r.q:Math.max(0,r.parti-r.revenu))+' '+refNom(r);}).join(' · ');
-    return h('article',{class:'cmd '+(dep?'afaire':'encours'),'data-loc':d.id},[
-      h('div',null,[h('div',{class:'qui'},[d.client||'Client à renseigner',d.evenement?h('span',{text:' · '+d.evenement}):null]),
-        h('div',{class:'quoi'},[h('b',{text:jourTxt(t.date,dep?'Date de départ à fixer':'Date de retour à fixer')}),refs?' · '+(dep?'':'encore dehors : ')+refs:'']),
-        plus.length?h('div',{class:'plus'},plus):null]),
-      h('div',{class:'do'},[h('button',{class:'btn amber grand',type:'button',text:dep?'Saisir le départ':'Saisir le retour',onclick:function(){ouvrir(type,d);}})])]);
+    return h('article',{class:'cmd','data-loc':d.id},[
+      jourPuce(t.date),
+      h('div',null,[h('div',{class:'qui'},[d.client||'Client à renseigner',d.evenement?h('span',{text:' · '+d.evenement}):null]),puces(d,dep),plus.length?h('div',{class:'plus'},plus):null]),
+      h('div',{class:'do'},[h('button',{class:'btn grand '+(deja.length?'ghost':'amber'),type:'button',text:deja.length?(dep?'Saisir un autre départ':'Saisir un autre retour'):(dep?'Saisir le départ':'Saisir le retour'),onclick:function(){ouvrir(type,d);}})])]);
   }
-  function bloc(z,titre,l,type,vide){
-    z.textContent='';z.style.display='grid';z.style.gap='10px';
-    z.appendChild(h('h2',{class:'sect'},[titre,h('i',{text:String(l.length)})]));
-    var w=h('div',{class:'cmds'});
-    if(!l.length)w.appendChild(h('p',{class:'empty',text:vide}));
-    l.forEach(function(d){w.appendChild(carte(d,type));});
-    w.appendChild(h('div',{class:'barre'},[h('button',{class:'btn ghost',type:'button','data-libre':type,text:(type==='depot'?'Départ':'Retour')+" d'une location pas dans la liste",onclick:function(){ouvrir(type,null);}})]));
-    z.appendChild(w);
+  function bloc(z,titre,sous,l,type,vide,videSous){
+    var dep=type==='depot',corps=h('div',{class:'pboxb'});
+    if(!l.length)corps.appendChild(h('div',{class:'lvide'},[h('i',{'aria-hidden':'true',text:'\u2713'}),h('b',{text:vide}),h('span',{text:videSous})]));
+    l.forEach(function(d){corps.appendChild(carte(d,type));});
+    z.textContent='';
+    z.appendChild(h('div',{class:'pboxh'},[titre,h('i',{class:'nb'+(l.length?'':' zero'),text:String(l.length)}),h('small',{text:sous})]));
+    z.appendChild(corps);
+    z.appendChild(h('div',{class:'lpied'},[h('span',{text:dep?"Le départ n'est pas dans la liste ?":"Le retour n'est pas dans la liste ?"}),
+      h('button',{class:'btn ghost',type:'button','data-libre':type,text:dep?'Départ pas dans la liste':'Retour pas dans la liste',onclick:function(){ouvrir(type,null);}})]));
   }
   function majListe(){
     var L=S.loc&&S.loc.liste,ds=(L&&L.dossiers)||[];
     zInfo.textContent='';
     if(S.locErr)zInfo.appendChild(h('div',{class:'banner bad',text:S.locErr}));
     if(!S.loc)zInfo.appendChild(h('p',{class:'empty',text:S.locErr?'':'Chargement des locations…'}));
-    else if(!L)zInfo.appendChild(h('div',{class:'banner warn',text:"Le bureau n'a pas encore envoyé la liste des locations. Vous pouvez saisir un départ ou un retour avec « Location pas dans la liste » : le bureau le rangera dans le bon dossier."}));
+    else if(!L)zInfo.appendChild(h('div',{class:'banner warn',text:"Le bureau n'a pas encore envoyé la liste des locations. Vous pouvez saisir un départ ou un retour avec les boutons « pas dans la liste » : le bureau le rangera dans le bon dossier."}));
     else{
       var vieux=Date.now()-new Date(L.le).getTime()>20*3600*1000;
-      zInfo.appendChild(h('div',{class:'banner '+(vieux?'warn':'info'),id:'loc-maj',text:'Liste des locations envoyée par le bureau le '+quand(L.le)+(L.par?' ('+L.par+')':'')+'.'+(vieux?" Elle date : une location récente peut manquer. Dans ce cas, utilisez « Location pas dans la liste ».":'')}));
+      zInfo.appendChild(h('div',{class:vieux?'banner warn':'majline',id:'loc-maj',text:'Liste des locations envoyée par le bureau le '+quand(L.le)+(L.par?' ('+L.par+')':'')+'.'+(vieux?" Elle date : une location récente peut manquer. Dans ce cas, utilisez les boutons « pas dans la liste ».":'')}));
     }
     var tri=function(k){return function(a,b){var x=a[k].date||'9',y=b[k].date||'9';return x<y?-1:x>y?1:0;};};
-    bloc(zDep,'Départs à préparer',ds.filter(function(d){return d.etat==='prep';}).sort(tri('a')),'depot','Aucun départ à préparer dans la liste.');
-    bloc(zRet,'Retours attendus',ds.filter(function(d){return d.etat==='client';}).sort(tri('r')),'retour','Aucun retour attendu dans la liste.');
+    var deps=ds.filter(function(d){return d.etat==='prep';}).sort(tri('a')),rets=ds.filter(function(d){return d.etat==='client';}).sort(tri('r'));
+    var fs=(S.loc&&S.loc.fiches)||[],auj=isoJour(new Date());
+    var retard=deps.filter(function(d){return enRetard(d.a.date);}).length+rets.filter(function(d){return enRetard(d.r.date);}).length;
+    zTuiles.textContent='';zTuiles.hidden=!S.loc;
+    [[deps.filter(function(d){return d.a.date===auj;}).length,"Départs aujourd'hui",'jour'],[rets.filter(function(d){return d.r.date===auj;}).length,"Retours aujourd'hui",'jour'],[retard,'En retard','retard'],
+      [fs.filter(function(f){return f.etat!=='rangee'&&f.etat!=='annulee';}).length,'Fiches en attente du bureau','attente']].forEach(function(t){
+      zTuiles.appendChild(h('div',{class:'tuile '+(t[0]?t[2]:'zero')},[h('b',{text:String(t[0])}),h('span',{text:t[1]})]));});
+    bloc(zDep,'Départs à préparer',"Verres qui quittent l'entrepôt",deps,'depot','Aucun départ à préparer dans la liste.',L?'Les locations en préparation au bureau apparaissent ici.':'La liste du bureau n’est pas encore arrivée.');
+    bloc(zRet,'Retours attendus',"Verres qui reviennent à l'entrepôt",rets,'retour','Aucun retour attendu dans la liste.',L?'Les locations parties chez le client apparaissent ici.':'La liste du bureau n’est pas encore arrivée.');
     zFiches.textContent='';
-    var fs=(S.loc&&S.loc.fiches)||[];
     if(!fs.length)zFiches.appendChild(h('p',{class:'empty',text:"Aucune fiche saisie ici ces 14 derniers jours."}));
     else{
       var tb=h('tbody');
@@ -824,26 +887,33 @@ function vueLocations(root){
         window.scrollTo(0,0);
       });
     });
+    function boite(titre,kids){return h('section',{class:'pbox'},[h('div',{class:'pboxh'},[titre]),h('div',{class:'pboxb'},kids)]);}
+    var t0=d?(dep?d.a:d.r):null,det=d?[modeTxt(t0,dep),t0.creneau?'Horaire : '+t0.creneau:''].filter(Boolean):[];
     zForm.textContent='';
-    zForm.appendChild(h('section',{class:'pbox',id:'loc-fiche'},[
-      h('div',{class:'pboxh'},[(dep?'Départ de location':'Retour de location')+(d?' · '+(d.client||'Client à renseigner'):' · pas dans la liste'),d?h('small',{text:[jourTxt(dep?d.a.date:d.r.date,''),modeTxt(dep?d.a:d.r,dep),(dep?d.a:d.r).creneau].filter(Boolean).join(' · ')}):null]),
-      h('div',{class:'pboxb'},[
-        d?null:h('div',{class:'form'},[champ('Client ou événement',texte('loc-client',F.client,120,'Nom du client',function(v){F.client=v;}),'w3'),champ('Précision (facultatif)',texte('loc-evenement',F.evenement,120,'Événement, n° de commande…',function(v){F.evenement=v;}),'w3')]),
-        h('div',{class:'form'},[champ(dep?'Qui remet les verres pour Ecocup ?':'Qui reçoit les verres pour Ecocup ?',iNomE,'w2'),h('div',{class:'f w2 bas'},[zGens]),champ('Date',iDate),champ('Heure',iHeure)]),
+    zForm.appendChild(h('div',{class:'lfiche',id:'loc-fiche'},[
+      h('section',{class:'pbox lentete'},[h('div',{class:'pboxh'},[dep?'Départ de location':'Retour de location',h('small',{text:d?'Location de la liste du bureau':'Location pas dans la liste'})]),
+        h('div',{class:'pboxb'},[d?h('div',{class:'lrecap'},[jourPuce(t0.date),h('div',null,[
+            h('div',{class:'qui'},[d.client||'Client à renseigner',d.evenement?h('span',{text:' · '+d.evenement}):null]),puces(d,dep),
+            det.length?h('div',{class:'plus'},det.map(function(x){return h('span',{text:x});})):null])])
+          :h('div',{class:'form'},[champ('Client ou événement',texte('loc-client',F.client,120,'Nom du client',function(v){F.client=v;}),'w3'),champ('Précision (facultatif)',texte('loc-evenement',F.evenement,120,'Événement, n° de commande…',function(v){F.evenement=v;}),'w3')])])]),
+      boite('1 · Qui et quand ?',[h('div',{class:'form'},[champ(dep?'Qui remet les verres pour Ecocup ?':'Qui reçoit les verres pour Ecocup ?',iNomE,'w2'),h('div',{class:'f w2 bas'},[zGens]),champ('Date',iDate),champ('Heure',iHeure)])]),
+      boite(dep?'2 · Combien de verres partent ?':'2 · Qu’est-ce qui revient ?',[
         dep?null:h('div',{class:'form'},[h('div',{class:'f w3'},[h('label',{text:'Les verres sont-ils comptés maintenant ?'}),seg('loc-mode',[['compte','Oui, je compte maintenant'],['recu','Non : reçus, à compter plus tard']],F.mode,function(v){F.mode=v;majMode();})]),
           h('div',{class:'f w3'},[h('label',{text:'Est-ce le dernier retour de cette location ?'}),seg('loc-final',[[false,'Retour partiel : il en reste à venir'],[true,'Dernier retour']],F.final,function(v){F.final=v;})])]),
-        zColis,zL,zTot,
-        h('div',{class:'f'},[h('label',{text:'Autre matériel (compteuses, bacs, caisses)'}),zA]),
-        champ('Notes (facultatif)',texte('loc-notes',F.notes,500,dep?'Transporteur, palette, remarque…':'État des verres, cartons abîmés, remarque…',function(v){F.notes=v;})),
+        zColis,zL,zTot]),
+      boite('3 · Autre matériel et notes',[
+        h('div',{class:'f'},[h('label',{text:'Compteuses, bacs, caisses'}),zA]),
+        champ('Notes (facultatif)',texte('loc-notes',F.notes,500,dep?'Transporteur, palette, remarque…':'État des verres, cartons abîmés, remarque…',function(v){F.notes=v;}))]),
+      boite('4 · Signatures',[
         h('div',{class:'form'},[champ(dep?'Remis à (nom du client ou du transporteur)':'Rapporté par (nom)',texte('loc-nomC',F.nomC,60,'Nom',function(v){F.nomC=v;}),'w3')]),
-        h('div',{class:'sigs'},[sigE.el,sigC.el]),
-        msg,h('div',{class:'fin'},[go,non])])]));
+        h('div',{class:'sigs'},[sigE.el,sigC.el])]),
+      h('div',{class:'lfin'},[msg,h('div',{class:'fin'},[go,non])])]));
     majAutres();majMode();
     zListe.hidden=true;zForm.hidden=false;window.scrollTo(0,0);
   }
   function fermer(){ouvert=null;S.saisie=false;zForm.textContent='';zForm.hidden=true;zListe.hidden=false;maj();}
 
-  zListe.appendChild(zInfo);zListe.appendChild(zDep);zListe.appendChild(zRet);
+  zListe.appendChild(zTuiles);zListe.appendChild(zInfo);zListe.appendChild(zDep);zListe.appendChild(zRet);
   zListe.appendChild(h('section',{class:'pbox tb'},[h('div',{class:'pboxh'},['Fiches saisies ici',h('small',{text:'Une erreur ? Annulez la fiche tant que le bureau ne l’a pas rangée.'})]),h('div',{class:'pboxb'},[zFiches])]));
   zForm.hidden=true;
   root.appendChild(zListe);root.appendChild(zForm);
